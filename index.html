@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intune Policy Builder</title>
+  <meta name="description" content="Browse, customise, and export Windows compliance and configuration profiles for Microsoft Intune.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span class="brand-name">Intune Policy Builder</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-sub">Windows</span>
+      </div>
+      <nav class="header-nav">
+        <a href="https://github.com/your-org/intune-policy-builder" target="_blank" rel="noopener" class="nav-link">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+
+      <!-- Page intro -->
+      <div class="page-intro">
+        <h1 class="page-title">Policy library</h1>
+        <p class="page-desc">Browse Windows compliance and configuration profiles, edit setting values, and export Graph API-ready JSON.</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" onclick="switchTab('browse')">Browse</button>
+        <button class="tab" role="tab" onclick="switchTab('detail')">Setting editor</button>
+        <button class="tab" role="tab" onclick="switchTab('export')">
+          Export
+          <span class="tab-badge" id="export-badge" style="display:none">0</span>
+        </button>
+      </div>
+
+      <!-- ── Browse ── -->
+      <div id="tab-browse">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search-input" type="search" id="search-input" placeholder="Search policies, tags…" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="filter-chips" id="filter-chips"></div>
+        <div class="policy-grid" id="policy-grid">
+          <p class="loading-msg">Loading…</p>
+        </div>
+      </div>
+
+      <!-- ── Setting editor ── -->
+      <div id="tab-detail" style="display:none">
+        <div id="detail-content">
+          <p class="loading-msg">Select a policy from Browse then click "Edit settings".</p>
+        </div>
+      </div>
+
+      <!-- ── Export ── -->
+      <div id="tab-export" style="display:none">
+        <div class="export-card">
+          <p class="export-label">Selected policies</p>
+          <div class="selected-chips" id="selected-chips">
+            <span class="empty-note">No policies selected — go to Browse to add some.</span>
+          </div>
+          <div class="export-actions">
+            <button class="btn-primary" id="generate-btn" onclick="generateExport()" disabled>
+              Generate JSON
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="json-section" style="display:none">
+          <div class="json-header">
+            <span class="json-label">Microsoft Graph schema — ready to import</span>
+            <div class="json-btns">
+              <button class="btn-ghost" onclick="copyJson()">Copy</button>
+              <button class="btn-ghost" onclick="downloadJson()">Download .json</button>
+            </div>
+          </div>
+          <pre class="json-out" id="json-out"></pre>
+          <p class="json-note">
+            Property names map directly to the
+            <a href="https://learn.microsoft.com/en-us/graph/api/resources/intune-deviceconfig-windows10compliancepolicy" target="_blank" rel="noopener">Microsoft Graph API</a>.
+            Validate before deploying to production.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

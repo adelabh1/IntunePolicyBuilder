@@ -1,0 +1,476 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2025-05-30",
+  "policies": [
+    {
+      "id": "p1",
+      "name": "BitLocker drive encryption",
+      "type": "compliance",
+      "category": "Encryption",
+      "description": "Require BitLocker encryption on OS and fixed drives.",
+      "tags": ["encryption", "CIS", "baseline"],
+      "graphType": "#microsoft.graph.windows10CompliancePolicy",
+      "settings": [
+        {
+          "key": "bitLockerEnabled",
+          "name": "Require BitLocker",
+          "description": "Enforces BitLocker on all drives. Device marked non-compliant if disabled.",
+          "graphProperty": "bitLockerEnabled",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        },
+        {
+          "key": "osMinimumVersion",
+          "name": "Minimum OS version",
+          "description": "Minimum Windows 10/11 version required for compliance.",
+          "graphProperty": "osMinimumVersion",
+          "type": "text",
+          "default": "10.0.19041.0"
+        },
+        {
+          "key": "storageRequireEncryption",
+          "name": "Require storage encryption",
+          "description": "Marks device non-compliant if storage is not encrypted.",
+          "graphProperty": "storageRequireEncryption",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Windows Firewall — domain profile",
+      "type": "security",
+      "category": "Network",
+      "description": "Enable and configure Windows Firewall for domain-joined devices.",
+      "tags": ["firewall", "network", "domain"],
+      "graphType": "#microsoft.graph.windows10EndpointProtectionConfiguration",
+      "settings": [
+        {
+          "key": "firewallEnabled",
+          "name": "Firewall state",
+          "description": "Ensures Windows Firewall is active on the domain profile.",
+          "graphProperty": "firewallProfileDomain.firewallEnabled",
+          "type": "select",
+          "default": "enabled",
+          "options": ["enabled", "disabled", "notConfigured"]
+        },
+        {
+          "key": "firewallBlockAllIncomingTraffic",
+          "name": "Block all inbound traffic",
+          "description": "Blocks all inbound connections not matching a rule.",
+          "graphProperty": "firewallProfileDomain.inboundConnectionsBlocked",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        },
+        {
+          "key": "firewallOutboundConnectionsBlocked",
+          "name": "Block outbound connections",
+          "description": "Blocks outbound connections unless a rule explicitly allows them.",
+          "graphProperty": "firewallProfileDomain.outboundConnectionsBlocked",
+          "type": "boolean",
+          "default": false,
+          "options": [true, false]
+        },
+        {
+          "key": "firewallNotifications",
+          "name": "Display notifications",
+          "description": "Suppresses firewall notifications for end users.",
+          "graphProperty": "firewallProfileDomain.notificationBlocked",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "Defender antivirus baseline",
+      "type": "security",
+      "category": "Endpoint protection",
+      "description": "Microsoft Defender AV settings aligned to the Microsoft security baseline.",
+      "tags": ["defender", "antivirus", "malware", "baseline"],
+      "graphType": "#microsoft.graph.windows10EndpointProtectionConfiguration",
+      "settings": [
+        {
+          "key": "defenderRealtimeScanDirection",
+          "name": "Real-time protection",
+          "description": "Scans files and processes as they are accessed.",
+          "graphProperty": "defenderRealtimeScanDirection",
+          "type": "select",
+          "default": "monitorAllFiles",
+          "options": ["monitorAllFiles", "monitorIncomingFilesOnly", "monitorOutgoingFilesOnly"]
+        },
+        {
+          "key": "defenderCloudBlockLevel",
+          "name": "Cloud-delivered protection level",
+          "description": "Controls the aggressiveness of cloud-based blocking.",
+          "graphProperty": "defenderCloudBlockLevel",
+          "type": "select",
+          "default": "high",
+          "options": ["notConfigured", "high", "highPlus", "zeroTolerance"]
+        },
+        {
+          "key": "defenderSubmitSamplesConsentType",
+          "name": "Sample submission consent",
+          "description": "Controls automatic submission of samples to Microsoft.",
+          "graphProperty": "defenderSubmitSamplesConsentType",
+          "type": "select",
+          "default": "sendAllSamplesAutomatically",
+          "options": ["sendAllSamplesAutomatically", "sendSafeSamplesAutomatically", "neverSend", "alwaysPrompt"]
+        },
+        {
+          "key": "defenderPotentiallyUnwantedAppAction",
+          "name": "PUA protection",
+          "description": "Action taken against potentially unwanted applications.",
+          "graphProperty": "defenderPotentiallyUnwantedAppAction",
+          "type": "select",
+          "default": "block",
+          "options": ["block", "audit", "deviceDefault"]
+        },
+        {
+          "key": "defenderScheduledScanDay",
+          "name": "Scheduled scan day",
+          "description": "Day of the week for scheduled quick scan.",
+          "graphProperty": "defenderScheduledScanDay",
+          "type": "select",
+          "default": "saturday",
+          "options": ["everyday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "noScheduledScan"]
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "Password compliance policy",
+      "type": "compliance",
+      "category": "Identity",
+      "description": "Enforce strong password requirements across enrolled Windows devices.",
+      "tags": ["password", "IAM", "compliance", "CIS"],
+      "graphType": "#microsoft.graph.windows10CompliancePolicy",
+      "settings": [
+        {
+          "key": "passwordMinimumLength",
+          "name": "Minimum password length",
+          "description": "Minimum number of characters required in a password.",
+          "graphProperty": "passwordMinimumLength",
+          "type": "number",
+          "default": 12,
+          "min": 4,
+          "max": 128
+        },
+        {
+          "key": "passwordRequiredType",
+          "name": "Password complexity",
+          "description": "Character types required in the password.",
+          "graphProperty": "passwordRequiredType",
+          "type": "select",
+          "default": "alphanumeric",
+          "options": ["alphanumeric", "numeric", "deviceDefault"]
+        },
+        {
+          "key": "passwordMinutesOfInactivityBeforeLock",
+          "name": "Minutes inactive before lock",
+          "description": "Minutes of inactivity before the device is locked.",
+          "graphProperty": "passwordMinutesOfInactivityBeforeLock",
+          "type": "number",
+          "default": 5,
+          "min": 1,
+          "max": 60
+        },
+        {
+          "key": "passwordExpirationDays",
+          "name": "Password expiration (days)",
+          "description": "Number of days before password must be changed.",
+          "graphProperty": "passwordExpirationDays",
+          "type": "number",
+          "default": 90,
+          "min": 1,
+          "max": 730
+        },
+        {
+          "key": "passwordPreviousPasswordBlockCount",
+          "name": "Password history count",
+          "description": "Number of previous passwords that cannot be reused.",
+          "graphProperty": "passwordPreviousPasswordBlockCount",
+          "type": "number",
+          "default": 24,
+          "min": 0,
+          "max": 50
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "Windows Update for Business",
+      "type": "config",
+      "category": "Updates",
+      "description": "Control update rings and deferral periods for Windows updates.",
+      "tags": ["updates", "WUfB", "patching"],
+      "graphType": "#microsoft.graph.windowsUpdateForBusinessConfiguration",
+      "settings": [
+        {
+          "key": "qualityUpdatesDeferralPeriodInDays",
+          "name": "Quality update deferral (days)",
+          "description": "Days to defer quality and security updates after release.",
+          "graphProperty": "qualityUpdatesDeferralPeriodInDays",
+          "type": "number",
+          "default": 7,
+          "min": 0,
+          "max": 30
+        },
+        {
+          "key": "featureUpdatesDeferralPeriodInDays",
+          "name": "Feature update deferral (days)",
+          "description": "Days to defer feature updates after release.",
+          "graphProperty": "featureUpdatesDeferralPeriodInDays",
+          "type": "number",
+          "default": 30,
+          "min": 0,
+          "max": 365
+        },
+        {
+          "key": "userWindowsUpdateScanAccess",
+          "name": "Allow user to scan for updates",
+          "description": "Controls whether users can manually trigger a Windows Update scan.",
+          "graphProperty": "userWindowsUpdateScanAccess",
+          "type": "boolean",
+          "default": false,
+          "options": [true, false]
+        },
+        {
+          "key": "automaticUpdateMode",
+          "name": "Automatic update mode",
+          "description": "How updates are installed outside active hours.",
+          "graphProperty": "automaticUpdateMode",
+          "type": "select",
+          "default": "autoInstallAndRebootAtScheduledTime",
+          "options": [
+            "autoInstallAndRebootAtScheduledTime",
+            "autoInstallAndRebootWithoutEndUserControl",
+            "autoInstallAtMaintenanceTime",
+            "notifyDownload",
+            "userDefined"
+          ]
+        },
+        {
+          "key": "activeHoursStart",
+          "name": "Active hours start",
+          "description": "Start of the window during which Windows will not restart.",
+          "graphProperty": "activeHoursStart",
+          "type": "time",
+          "default": "08:00"
+        },
+        {
+          "key": "activeHoursEnd",
+          "name": "Active hours end",
+          "description": "End of the active hours window.",
+          "graphProperty": "activeHoursEnd",
+          "type": "time",
+          "default": "18:00"
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "Screen lock & idle timeout",
+      "type": "compliance",
+      "category": "Access control",
+      "description": "Require screen lock after inactivity to protect unattended devices.",
+      "tags": ["screen lock", "idle", "compliance"],
+      "graphType": "#microsoft.graph.windows10CompliancePolicy",
+      "settings": [
+        {
+          "key": "passwordMinutesOfInactivityBeforeLock",
+          "name": "Max idle time before lock (minutes)",
+          "description": "Triggers screen lock after N minutes of inactivity.",
+          "graphProperty": "passwordMinutesOfInactivityBeforeLock",
+          "type": "number",
+          "default": 5,
+          "min": 1,
+          "max": 60
+        },
+        {
+          "key": "passwordRequired",
+          "name": "Require password",
+          "description": "Marks device non-compliant if no password is set.",
+          "graphProperty": "passwordRequired",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        },
+        {
+          "key": "passwordBlockSimple",
+          "name": "Block simple passwords",
+          "description": "Prevents simple passwords such as 1234 or aaaa.",
+          "graphProperty": "passwordBlockSimple",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "Removable media restrictions",
+      "type": "config",
+      "category": "Device restrictions",
+      "description": "Block or audit USB drives and other removable storage.",
+      "tags": ["USB", "removable", "DLP"],
+      "graphType": "#microsoft.graph.windows10GeneralConfiguration",
+      "settings": [
+        {
+          "key": "storageBlockRemovableStorage",
+          "name": "Block removable storage",
+          "description": "Blocks read/write access to USB and removable drives.",
+          "graphProperty": "storageBlockRemovableStorage",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        },
+        {
+          "key": "storageRequireMobileDeviceEncryption",
+          "name": "Require encryption on removable storage",
+          "description": "Requires removable storage to be encrypted before access.",
+          "graphProperty": "storageRequireMobileDeviceEncryption",
+          "type": "boolean",
+          "default": false,
+          "options": [true, false]
+        },
+        {
+          "key": "usbBlocked",
+          "name": "Block USB connection",
+          "description": "Prevents USB connections entirely on the device.",
+          "graphProperty": "usbBlocked",
+          "type": "boolean",
+          "default": false,
+          "options": [true, false]
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "Local administrator — LAPS",
+      "type": "config",
+      "category": "Identity",
+      "description": "Manage the built-in local admin account using Windows LAPS.",
+      "tags": ["LAPS", "local admin", "IAM"],
+      "graphType": "#microsoft.graph.windows10GeneralConfiguration",
+      "settings": [
+        {
+          "key": "localSecurityOptionsAdministratorAccountName",
+          "name": "Administrator account name",
+          "description": "Custom name for the built-in local Administrator account.",
+          "graphProperty": "localSecurityOptionsAdministratorAccountName",
+          "type": "text",
+          "default": "Administrator"
+        },
+        {
+          "key": "localSecurityOptionsBlockMicrosoftAccounts",
+          "name": "Block Microsoft accounts",
+          "description": "Prevents users from adding new Microsoft accounts to the device.",
+          "graphProperty": "localSecurityOptionsBlockMicrosoftAccounts",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        },
+        {
+          "key": "localSecurityOptionsDisableAdministratorAccount",
+          "name": "Disable built-in administrator",
+          "description": "Disables the built-in Administrator account (use with LAPS).",
+          "graphProperty": "localSecurityOptionsDisableAdministratorAccount",
+          "type": "boolean",
+          "default": false,
+          "options": [true, false]
+        }
+      ]
+    },
+    {
+      "id": "p9",
+      "name": "Kiosk mode — single app",
+      "type": "config",
+      "category": "Device restrictions",
+      "description": "Lock down devices to run a single application.",
+      "tags": ["kiosk", "lockdown", "shared device"],
+      "graphType": "#microsoft.graph.windows10GeneralConfiguration",
+      "settings": [
+        {
+          "key": "startBlockUnpinningAppsFromTaskbar",
+          "name": "Block unpinning apps from taskbar",
+          "description": "Prevents users from unpinning apps in the kiosk taskbar.",
+          "graphProperty": "startBlockUnpinningAppsFromTaskbar",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        },
+        {
+          "key": "settingsBlockSettingsApp",
+          "name": "Block Settings app",
+          "description": "Prevents access to the Windows Settings app.",
+          "graphProperty": "settingsBlockSettingsApp",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        },
+        {
+          "key": "taskManagerBlockEndTask",
+          "name": "Block Task Manager end task",
+          "description": "Prevents users from terminating processes in Task Manager.",
+          "graphProperty": "taskManagerBlockEndTask",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        },
+        {
+          "key": "startMenuMode",
+          "name": "Start menu mode",
+          "description": "Controls the layout of the Start menu.",
+          "graphProperty": "startMenuMode",
+          "type": "select",
+          "default": "fullScreen",
+          "options": ["userDefined", "fullScreen", "nonFullScreen"]
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "name": "Defender Firewall — private profile",
+      "type": "security",
+      "category": "Network",
+      "description": "Configure Windows Firewall settings for the private network profile.",
+      "tags": ["firewall", "network", "private"],
+      "graphType": "#microsoft.graph.windows10EndpointProtectionConfiguration",
+      "settings": [
+        {
+          "key": "firewallPrivateEnabled",
+          "name": "Firewall state (private)",
+          "description": "Enables Windows Firewall on the private network profile.",
+          "graphProperty": "firewallProfilePrivate.firewallEnabled",
+          "type": "select",
+          "default": "enabled",
+          "options": ["enabled", "disabled", "notConfigured"]
+        },
+        {
+          "key": "firewallPrivateInboundBlocked",
+          "name": "Block inbound connections",
+          "description": "Blocks all inbound connections not matching an active rule.",
+          "graphProperty": "firewallProfilePrivate.inboundConnectionsBlocked",
+          "type": "boolean",
+          "default": true,
+          "options": [true, false]
+        },
+        {
+          "key": "firewallPrivateNotificationBlocked",
+          "name": "Block notifications",
+          "description": "Suppresses firewall notifications on private networks.",
+          "graphProperty": "firewallProfilePrivate.notificationBlocked",
+          "type": "boolean",
+          "default": false,
+          "options": [true, false]
+        }
+      ]
+    }
+  ]
+}
